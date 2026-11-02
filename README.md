@@ -24,28 +24,26 @@ Nginx отдаёт статику из `/usr/share/nginx/html`, конфиг —
 - readinessProbe / livenessProbe
 
 ## Сборка образа
-```bash
-docker build -t ddtixx/tgbot-web:v1 .
-docker push ddtixx/tgbot-web:v1```
+`docker build -t ddtixx/tgbot-web:v1 .`
+`docker push ddtixx/tgbot-web:v1`
 
-Образ публичный - опубликован на DockerHub: ddtixx/tgbot-web:v1
+Образ публичный - опубликован на DockerHub: ddtixx/tgbot-web
 
 ## Деплой в minikube-кластер
 
 Для начала необходимо проверить готовность кластера к работе 
-```bash
-minikube status```
+`minikube status`
 
 После необходимо создать объект из файла манифеста
-```bash
-kubectl apply -f configmap.yml deployment.yml service.yml```
+
+`kubectl apply -f configmap.yml deployment.yml service.yml`
 
 Проверка доступности подов с labels
-```bash 
-kubectl get pods --shiw-labels```
+ 
+`kubectl get pods --show-labels`
 
 ## URL
 Поскольку в данной демонстрации используется minikube тип service был выбран NodePort
 Для получения URL по которому можно открыть страницу необходимо ввести команду 
-```bash 
-minikube service appweb --url```
+
+`minikube service appweb --url`
