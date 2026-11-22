@@ -10,6 +10,33 @@ btn3 = types.InlineKeyboardButton('Инфо📌', callback_data='info')
 markup_menu.add(btn3)
 markup_menu.row(btn1, btn2)
 
+#выбор расчета
+markup_choise = types.InlineKeyboardMarkup()
+choise_btn1 = types.InlineKeyboardButton('Метод Харриса-Бенедикта', callback_data='choise1')
+choise_btn2 = types.InlineKeyboardButton('Метод Миффлина-Сан-Джеора', callback_data='choise2')
+choise_btn3 = types.InlineKeyboardButton('Вернуться назад⬅️ ', callback_data='choise3')
+markup_choise.add(choise_btn1, choise_btn2)
+markup_choise.row(choise_btn3)
+
+#подтверждение расчета Харриса-Бенедикта
+markup_choise_b = types.InlineKeyboardMarkup()
+choise_b1 = types.InlineKeyboardButton('Продолжить', callback_data='cb1')
+choise_b2  = types.InlineKeyboardButton('Назад⬅️ ', callback_data='cb2')
+markup_choise_b.add(choise_b1, choise_b2)
+
+#подтверждение расчета Маффлина-Сан-Жеора
+markup_choise_m = types.InlineKeyboardMarkup()
+choise_m1 = types.InlineKeyboardButton('Продолжить', callback_data='cm1')
+choise_m2  = types.InlineKeyboardButton('Назад⬅️ ', callback_data='cm2')
+markup_choise_m.add(choise_m1, choise_m2)
+
+#ручной ввод
+markup_choise_v = types.InlineKeyboardMarkup()
+choise_v1 = types.InlineKeyboardButton('Продолжить', callback_data='cv1')
+choise_v2  = types.InlineKeyboardButton('Назад⬅️ ', callback_data='cv2')
+markup_choise_v.add(choise_v1, choise_v2)
+
+
 #меню с продуктами для Харриса
 go_menu_markup = types.InlineKeyboardMarkup()
 go_menu_btn1 = types.InlineKeyboardButton('Составить список продуктов', callback_data='spisok')

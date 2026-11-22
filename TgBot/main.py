@@ -10,7 +10,7 @@ from config import (
 )
 from messages import *
 from start_and_calc_keyboards import (
-    markup_menu, go_menu_markup, back_markup, spisok_benedict_markup,
+    markup_menu, markup_choise, markup_choise_b, markup_choise_m, markup_choise_v, go_menu_markup, back_markup, spisok_benedict_markup,
     go_menu_maffin_markup, back_markup_maffin, spisok_maffin_markup,
     back_go_vvod_markup, spisok_vvod_markup, vvod_spisok_markup, back_vvod_markup,
 )
@@ -53,7 +53,34 @@ def callback_worker(call):
     elif call.data == 'ssilki':
         bot.send_message(call.message.chat.id, 'Наш паблик💦:')
 
-    elif call.data in ('back', 'back1', 'back2', 'back3'):
+    elif call.data == 'raschet':
+        bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
+                         text=CHOISE, reply_markup=markup_choise)
+    elif call.data == 'vvod':
+        bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id, text=VVOD_INTRO, reply_markup=markup_choise_v)
+
+
+    elif call.data == 'choise1':
+        bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id, text=HARRIS_INTRO, reply_markup=markup_choise_b)
+
+
+    elif call.data == 'cb1':
+        bot.answer_callback_query(call.id)
+        start_benedict(call.message)
+
+    elif call.data == 'choise2':
+       bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id, text=MIFFLIN_INTRO, reply_markup=markup_choise_m)
+
+    elif call.data == 'cm1':
+        bot.answer_callback_query(call.id)
+        start_maffin(call.message)
+
+    elif call.data == 'cv1':
+        bot.answer_callback_query(call.id)
+        msg = bot.send_message(call.message.chat.id, "Введите вашу норму калорий (ккал):", reply_markup=back_vvod_markup)
+        bot.register_next_step_handler(msg, vvod_init)
+
+    elif call.data in ('cm2', 'cb2', 'cv2', 'choise3', 'back', 'back1', 'back2', 'back3'):
         bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                          text=GREETING, reply_markup=markup_menu)
 
@@ -279,13 +306,6 @@ def callback_worker(call):
 
 # --- Инициализация методов расчёта ---
 
-def harris_benedict_init(message):
-    if message.text == 'Продолжить':
-        init = bot.send_message(message.chat.id, HARRIS_INTRO)
-        bot.register_next_step_handler(init, start_benedict)
-    elif message.text == 'Назад в меню':
-        bot.send_message(message.chat.id, GREETING, reply_markup=markup_menu)
-
 
 def mifflin_jeor_init(message):
     if message.text == 'Продолжить':
@@ -429,7 +449,6 @@ def status_maffin(message):
 
 # --- Ручной ввод ---
 
-@bot.message_handler(content_types=['text'])
 def vvod_init(message):
     global vvod_res
     vvod_res = float(message.text)
