@@ -1,3 +1,4 @@
+import json
 import logging
 import time
 
@@ -108,18 +109,32 @@ class VkusvillMCP:
             raise RuntimeError(f"MCP {method} failed: {response['error']}")
         return response
 
+    def _extract_text_payload(self, response: dict) -> dict:
+        result = response.get("result") or {}
+        content = result.get("content") or []
+        if content and isinstance(content, list):
+            text = content[0].get("text")
+            if text:
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    pass
+        return response
+
     def list_tools(self) -> list[dict]:
         result = self._call("tools/list", {})
         return result.get("result", {}).get("tools", [])
 
     def search_products(self, query: str, page: int = 1, mode: str = "full") -> dict:
-        return self._call("tools/call", {
+        response = self._call("tools/call", {
             "name": "vkusvill_products_search",
-            "arguments": {"query": query, "page": page, "mode": mode},
+            "arguments": {"q": query, "page": page, "mode": mode},
         })
+        return self._extract_text_payload(response)
 
     def product_details(self, product_id: str) -> dict:
-        return self._call("tools/call", {
+        response = self._call("tools/call", {
             "name": "vkusvill_product_details",
             "arguments": {"id": product_id},
         })
+        return self._extract_text_payload(response)
