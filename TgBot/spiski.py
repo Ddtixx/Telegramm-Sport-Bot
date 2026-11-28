@@ -1,12 +1,10 @@
 
 from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-#Клава с выбором блюда Бенедикт
+#Клава с выбором продуктов Бенедикт
 spisok_benedict_keyboard = InlineKeyboardMarkup()
-spisok_benedict_keyboard.add(InlineKeyboardButton(text="Основное блюдо", callback_data="osnova_benedict"))
-spisok_benedict_keyboard.add(InlineKeyboardButton(text="Гарнир", callback_data="garnir_benedict"))
-spisok_benedict_keyboard.add(InlineKeyboardButton(text="Напиток", callback_data="napitok_benedict"))
-
+spisok_benedict_keyboard.add(InlineKeyboardButton(text="Подобрать корзину", callback_data="pick_benedict"))
+spisok_benedict_keyboard.add(InlineKeyboardButton(text="Стартовое меню", callback_data="back_spisko_ben"))
 
 #Клава Реролла и возврата в стартовое меню Бенедикт
 reroll_spisok_benedict_keyboard = InlineKeyboardMarkup()
@@ -14,11 +12,10 @@ reroll_spisok_benedict_keyboard.add(InlineKeyboardButton(text='Реролл', ca
 reroll_spisok_benedict_keyboard.add(InlineKeyboardButton(text='Стартовое меню', callback_data='back_spisko_ben'))
 
 
-#Клава с выбором блюда Маффин
+#Клава с выбором продуктов Маффин
 spisok_maffin_keyboard = InlineKeyboardMarkup()
-spisok_maffin_keyboard.add(InlineKeyboardButton(text="Основное блюдо", callback_data="osnova_maffin"))
-spisok_maffin_keyboard.add(InlineKeyboardButton(text="Гарнир", callback_data="garnir_maffin"))
-spisok_maffin_keyboard.add(InlineKeyboardButton(text="Напиток", callback_data="napitok_maffin"))
+spisok_maffin_keyboard.add(InlineKeyboardButton(text="Подобрать корзину", callback_data="pick_maffin"))
+spisok_maffin_keyboard.add(InlineKeyboardButton(text="Стартовое меню", callback_data="back_spisko_maf"))
 
 #Клава Реролла и возврата в стартовое меню Маффин
 reroll_spisok_maffin_keyboard = InlineKeyboardMarkup()
@@ -27,9 +24,8 @@ reroll_spisok_maffin_keyboard.add(InlineKeyboardButton(text='Стартовое 
 
 #Клава с выбором блюда Ввод
 spisok_vvod_keyboard = InlineKeyboardMarkup()
-spisok_vvod_keyboard.add(InlineKeyboardButton(text="Основное блюдо", callback_data="osnova_vvod"))
-spisok_vvod_keyboard.add(InlineKeyboardButton(text="Гарнир", callback_data="garnir_vvod"))
-spisok_vvod_keyboard.add(InlineKeyboardButton(text="Напиток", callback_data="napitok_vvod"))
+spisok_vvod_keyboard.add(InlineKeyboardButton(text="Подобрать корзину", callback_data="pick_vvod"))
+spisok_vvod_keyboard.add(InlineKeyboardButton(text="Стартовое меню", callback_data="back_spisko_vvod"))
 
 #Клава Реролла и возврата в стартовое меню Ввод
 reroll_spisok_vvod_keyboard = InlineKeyboardMarkup()

@@ -19,7 +19,7 @@ from spiski import (
     spisok_maffin_keyboard, reroll_spisok_maffin_keyboard,
     spisok_vvod_keyboard, reroll_spisok_vvod_keyboard,
 )
-from db import get_random_product_by_category
+from services import build_daily_menu_from_db, format_basket
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -134,28 +134,32 @@ def callback_worker(call):
         selected_items = {"osnova_benedict": None, "garnir_benedict": None, "napitok_benedict": None}
         bot.send_message(call.message.chat.id, SELECT_POSITIONS, reply_markup=spisok_benedict_keyboard)
 
-    elif call.data in ('osnova_benedict', 'garnir_benedict', 'napitok_benedict'):
-        if call.data == 'osnova_benedict':
-            selected_items['osnova_benedict'] = get_random_product_by_category(CATEGORY_KEYWORDS["osnova"])
-        elif call.data == 'garnir_benedict':
-            selected_items['garnir_benedict'] = get_random_product_by_category(CATEGORY_KEYWORDS["garnir"])
-        elif call.data == 'napitok_benedict':
-            selected_items['napitok_benedict'] = get_random_product_by_category(CATEGORY_KEYWORDS["napitok"])
-
-        message_text = YOU_SELECTED
-        for key, value in selected_items.items():
-            if value:
-                message_text += f"- {value['name']} ({value.get('calories_per_100g', 0):.0f} ккал)\n"
-        message_text += f"\n({len([v for v in selected_items.values() if v])}/3)"
-
-        if all(selected_items.values()):
-            message_text += ALL_SELECTED
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=reroll_spisok_benedict_keyboard)
-        else:
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=spisok_benedict_keyboard)
-
+    elif call.data in ('pick_benedict', 'reroll_spisok_ben'):
+        result = build_daily_menu_from_db(
+            budget=summa,
+            targets={
+                "calories": res_end,
+                "protein": belok,
+                "fat": jir,
+                "carbs": ugli,
+            },
+            goal=goal_benedict,
+            shuffle=(call.data == 'reroll_spisok_ben'),
+        )
+        text = format_basket(result)
+        try:
+            bot.edit_message_text(
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                text=text,
+                parse_mode="HTML",
+                reply_markup=reroll_spisok_benedict_keyboard,
+            )
+        except telebot.apihelper.ApiTelegramException as e:
+            if "message is not modified" in str(e):
+                bot.answer_callback_query(call.id, "Набор не изменился, попробуйте ещё раз.")
+            else:
+                raise
     elif call.data == 'back_spisko_ben':
         bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                               text=GREETING, reply_markup=markup_menu)
@@ -203,27 +207,36 @@ def callback_worker(call):
         selected_items_maf = {"osnova_maffin": None, "garnir_maffin": None, "napitok_maffin": None}
         bot.send_message(call.message.chat.id, SELECT_POSITIONS, reply_markup=spisok_maffin_keyboard)
 
-    elif call.data in ('osnova_maffin', 'garnir_maffin', 'napitok_maffin'):
-        if call.data == 'osnova_maffin':
-            selected_items_maf['osnova_maffin'] = get_random_product_by_category(CATEGORY_KEYWORDS["osnova"])
-        elif call.data == 'garnir_maffin':
-            selected_items_maf['garnir_maffin'] = get_random_product_by_category(CATEGORY_KEYWORDS["garnir"])
-        elif call.data == 'napitok_maffin':
-            selected_items_maf['napitok_maffin'] = get_random_product_by_category(CATEGORY_KEYWORDS["napitok"])
+    elif call.data in ('pick_maffin', 'reroll_spisok_maf'):
+        result = build_daily_menu_from_db(
+            budget=summa2,
+            targets={
+                "calories": res_end2,
+                "protein": belok2,
+                "fat": jir2,
+                "carbs": ugli2,
+            },
+            goal=goal_maffin,
+            shuffle=(call.data == 'reroll_spisok_maf'),
+        )
+        text = format_basket(result)
+        try:
+            bot.edit_message_text(
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                text=text,
+                parse_mode="HTML",
+                reply_markup=reroll_spisok_maffin_keyboard,
+            )
+        except telebot.apihelper.ApiTelegramException as e:
+            if "message is not modified" in str(e):
+                bot.answer_callback_query(call.id, "Набор не изменился, попробуйте ещё раз.")
+            else:
+                raise
 
-        message_text = YOU_SELECTED
-        for key, value in selected_items_maf.items():
-            if value:
-                message_text += f"- {value['name']} ({value.get('calories_per_100g', 0):.0f} ккал)\n"
-        message_text += f"\n({len([v for v in selected_items_maf.values() if v])}/3)"
-
-        if all(selected_items_maf.values()):
-            message_text += ALL_SELECTED
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=reroll_spisok_maffin_keyboard)
-        else:
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=spisok_maffin_keyboard)
+    elif call.data == 'back_spisko_maf':
+        bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
+                              text=GREETING, reply_markup=markup_menu)
 
     elif call.data == 'back_spisko_maf':
         bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
@@ -268,41 +281,36 @@ def callback_worker(call):
         bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                               text=DATA_SAVED, reply_markup=vvod_spisok_markup)
 
-    elif call.data == 'finish_vvod_spisok':
-        selected_items_vvod = {"osnova_vvod": None, "garnir_vvod": None, "napitok_vvod": None}
-        bot.send_message(call.message.chat.id, SELECT_POSITIONS, reply_markup=spisok_vvod_keyboard)
-
-    elif call.data in ('osnova_vvod', 'garnir_vvod', 'napitok_vvod'):
-        if call.data == 'osnova_vvod':
-            selected_items_vvod['osnova_vvod'] = get_random_product_by_category(CATEGORY_KEYWORDS["osnova"])
-        elif call.data == 'garnir_vvod':
-            selected_items_vvod['garnir_vvod'] = get_random_product_by_category(CATEGORY_KEYWORDS["garnir"])
-        elif call.data == 'napitok_vvod':
-            selected_items_vvod['napitok_vvod'] = get_random_product_by_category(CATEGORY_KEYWORDS["napitok"])
-
-        message_text = YOU_SELECTED
-        for key, value in selected_items_vvod.items():
-            if value:
-                message_text += f"- {value['name']} ({value.get('calories_per_100g', 0):.0f} ккал)\n"
-        message_text += f"\n({len([v for v in selected_items_vvod.values() if v])}/3)"
-
-        if all(selected_items_vvod.values()):
-            message_text += ALL_SELECTED
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=reroll_spisok_vvod_keyboard)
-        else:
-            bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                  text=message_text, reply_markup=spisok_vvod_keyboard)
+    elif call.data in ('pick_vvod', 'reroll_spisok_vvod'):
+        result = build_daily_menu_from_db(
+            budget=summa3,
+            targets={
+                "calories": vvod_res,
+                "protein": vvod_belok,
+                "fat": vvod_jir,
+                "carbs": vvod_ugli,
+            },
+            goal=None,
+            shuffle=(call.data == 'reroll_spisok_vvod')
+        )
+        text = format_basket(result)
+        try:
+            bot.edit_message_text(
+                chat_id=call.message.chat.id,
+                message_id=call.message.message_id,
+                text=text,
+                parse_mode="HTML",
+                reply_markup=reroll_spisok_vvod_keyboard,
+            )
+        except telebot.apihelper.ApiTelegramException as e:
+            if "message is not modified" in str(e):
+                bot.answer_callback_query(call.id, "Набор не изменился, попробуйте ещё раз.")
+            else:
+                raise
 
     elif call.data == 'back_spisko_vvod':
         bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                               text=GREETING, reply_markup=markup_menu)
-
-    elif call.data == 'reroll_spisok_vvod':
-        selected_items_vvod = {"osnova_vvod": None, "garnir_vvod": None, "napitok_vvod": None}
-        bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
-                              text=SELECT_AGAIN, reply_markup=spisok_vvod_keyboard)
-
 
 # --- Инициализация методов расчёта ---
 
@@ -371,8 +379,9 @@ def result_benedict(message):
 
 
 def status_benedict(message):
-    global res_end, belok, jir, ugli
+    global res_end, belok, jir, ugli, goal_benedict
     goal = GOAL_ADJUSTMENTS.get(message.text, GOAL_ADJUSTMENTS["Поддeржание веса"])
+    goal_benedict = message.text
     res_end = float(res1) + (float(res1) * goal["calorie_delta"])
     belok = (res_end * goal["protein_ratio"]) / PROTEIN_KCAL
     jir = (res_end * goal["fat_ratio"]) / FAT_KCAL
@@ -435,8 +444,9 @@ def result_maffin(message):
 
 
 def status_maffin(message):
-    global res_end2, belok2, jir2, ugli2
+    global res_end2, belok2, jir2, ugli2, goal_maffin
     goal = GOAL_ADJUSTMENTS.get(message.text, GOAL_ADJUSTMENTS["Поддержание веса"])
+    goal_maffin = message.text
     res_end2 = float(res2) + (float(res2) * goal["calorie_delta"])
     belok2 = (res_end2 * goal["protein_ratio"]) / PROTEIN_KCAL
     jir2 = (res_end2 * goal["fat_ratio"]) / FAT_KCAL
