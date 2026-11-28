@@ -32,3 +32,4 @@ logs/
 
 # Docker
 *.pid
+.dockerignore
